@@ -1,46 +1,318 @@
-# Shipment Exception Desk -- Starter Kit
+# 🚚 Shipment Exception Desk
 
-## Setup
+An AI-powered shipment exception triage system built with LangChain and Gradio.
+
+The application automates the manual review process for shipment exceptions by:
+
+- Classifying shipment issues
+- Calculating compensation
+- Determining whether human approval is required
+- Drafting customer emails automatically
+- Escalating high-value or unclear cases to managers
+- Generating daily operational summaries
+
+---
+
+# 📌 Problem Statement
+
+Logistics companies receive shipment exception reports such as:
+
+- Delayed shipments
+- Damaged shipments
+- Lost shipments
+
+Traditionally, operations analysts manually:
+
+1. Read reports
+2. Categorize issues
+3. Calculate compensation
+4. Draft customer responses
+5. Escalate complex cases
+
+This project automates the entire workflow using LangChain and rule-based business logic.
+
+---
+
+# 🏗️ Architecture
+
+```text
+Customer Report
+       │
+       ▼
+Classification Chain
+       │
+       ▼
+Determine Category
+(delayed/damaged/lost/unknown)
+       │
+       ▼
+Compensation Calculator
+       │
+       ▼
+Escalation Decision
+       │
+ ┌─────┴─────┐
+ │           │
+ ▼           ▼
+Email      Manager
+Draft      Escalation
+       │
+       ▼
+Daily Triage Log
+       │
+       ▼
+Daily Summary
+```
+
+---
+
+# 🛠️ Technologies Used
+
+- Python
+- LangChain
+- OpenAI / Groq LLM
+- Gradio
+- python-dotenv
+
+---
+
+# 📂 Project Structure
+
+```text
+Shipment Exception Desk
+│
+├── app.py
+├── chain.py
+├── pipeline.py
+├── session.py
+├── tools.py
+├── llm.py
+├── requirements.txt
+├── README.md
+└── .env
+```
+
+---
+
+# ⚙️ Compensation Rules
+
+## Delayed Shipment
+
+| Condition | Compensation |
+|------------|-------------|
+| Normal Delay | 10% |
+| Urgent/Critical Delay | 20% |
+
+## Damaged Shipment
+
+| Condition | Compensation |
+|------------|-------------|
+| Minor Damage | 25% |
+| Severe Damage | 50% |
+
+## Lost Shipment
+
+| Condition | Compensation |
+|------------|-------------|
+| Lost Shipment | 100% |
+
+---
+
+# 🚦 Escalation Rules
+
+### Standard Customer
+
+Escalate if:
+
+```text
+Compensation > $200
+```
+
+### Premium Customer
+
+Escalate if:
+
+```text
+Compensation > $100
+```
+
+### Always Escalate
+
+```text
+Unknown / Unclassifiable reports
+```
+
+---
+
+# 🖥️ User Interface
+
+## Initial Screen
+
+![Home Screen](before.png)
+
+Users can:
+
+- Enter shipment exception details
+- Enter shipment value
+- Select customer tier
+- Submit for automated processing
+
+---
+
+## Damage Claim Processing
+
+![Damage Claim](damage01.png)
+
+The system:
+
+- Classifies the report
+- Calculates compensation
+- Determines approval requirements
+- Drafts customer communication
+
+---
+
+## Daily Summary Report
+
+![Daily Summary](dailyreport.png)
+
+The dashboard generates:
+
+- Total compensation paid
+- Escalation rate
+- Costliest category
+- Daily processing statistics
+
+---
+
+# 🚀 Installation
+
+## Clone Repository
+
+```bash
+git clone https://github.com/yodalvi/AI-Mini-Project.git
+```
+
+## Navigate to Project
+
+```bash
+cd "Shipment Exception Desk"
+```
+
+## Create Virtual Environment
+
+### Windows
+
 ```bash
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env            # then paste your GROQ_API_KEY inside
 ```
-Get a free Groq key at https://console.groq.com
 
-## What to do
-Read `Problem_Statement_and_Milestones.md` (in the project root, one level
-up) for the full problem statement and the asks. In short:
-1. `tools.py` -- implement the three compensation calculators (each returns a dict).
-2. `pipeline.py` -- this is the core exercise. Implement `process_exception`:
-   call the chains from `chains.py`, branch on the category, decide whether
-   to escalate, and call the right drafting chain.
-3. `session.py` -- track every processed exception and build a Daily Triage
-   Summary that names the costliest category, not just a flat recap.
-4. Check your pipeline actually works:
+Activate:
+
 ```bash
-python triage_check.py
+.\venv\Scripts\Activate.ps1
 ```
-5. `app.py` -- wrap it all in the (mandatory) Gradio interface.
 
-This is your first LangChain project, so it's kept intentionally simple:
-the LLM client, the three prompt chains, the CLI harness, and the test
-harness (`main.py`, `triage_check.py`) are all given. The compensation
-logic, the pipeline's branching, the aggregation, and the UI's event
-handlers are yours to build.
+---
 
-## Files
-| File | What it is |
-|---|---|
-| `llm.py` | Shared LangChain chat model (Groq by default). Given -- plumbing. |
-| `chains.py` | Given -- three ready-made LangChain chains (classify / escalate / draft email), same `prompt \| model \| parser` pattern as Class 2. |
-| `tools.py` | **Your task.** Three compensation calculators. |
-| `pipeline.py` | **Your task, and the core exercise.** Wire the chains and the compensation functions together with plain Python control flow. |
-| `session.py` | **Your task.** Daily Triage Log + costliest-category aggregation. |
-| `app.py` | **Your task.** Gradio interface -- required, not optional. Layout is given; the handler functions are yours. |
-| `main.py` | CLI runner. Given -- handy for quick terminal testing while you build. |
-| `triage_check.py` | Given -- a scripted check that exercises all four category/escalation branches. Run it once Ask 1 is done. |
-| `requirements.txt` | Python packages needed (`pip install -r requirements.txt`). |
-| `.env.example` | Copy to `.env` and add your API key. Never commit the real `.env`. |
-| `.gitignore` | Keeps your venv, `.env`, and cache files out of git. |
+## Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Configure Environment Variables
+
+Create a `.env` file:
+
+```text
+OPENAI_API_KEY=your_api_key
+```
+
+or
+
+```text
+GROQ_API_KEY=your_api_key
+```
+
+---
+
+# ▶️ Run Application
+
+```bash
+python app.py
+```
+
+Open:
+
+```text
+http://127.0.0.1:7860
+```
+
+---
+
+# 📊 Sample Test Cases
+
+### Delay
+
+```text
+Shipment arrived 2 days late.
+```
+
+Expected:
+
+```text
+Category: delayed
+Compensation: 10%
+```
+
+---
+
+### Damage
+
+```text
+Package arrived broken and unusable.
+```
+
+Expected:
+
+```text
+Category: damaged
+Compensation: 50%
+```
+
+---
+
+### Lost Shipment
+
+```text
+Shipment was lost in transit.
+```
+
+Expected:
+
+```text
+Category: lost
+Compensation: 100%
+```
+
+---
+
+# 🔮 Future Enhancements
+
+- Wrong item shipped category
+- Persistent database storage
+- Customer history analysis
+- Escalation analytics dashboard
+- Email integration
+- Retry mechanism for uncertain classifications
+
+---
+
+# 👨‍💻 Author
+
+**Yogita Dalvi**
+
+GitHub: https://github.com/yodalvi
