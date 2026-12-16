@@ -300,14 +300,6 @@ Compensation: 100%
 
 ---
 
-# 🔮 Future Enhancements
-
-- Wrong item shipped category
-- Persistent database storage
-- Customer history analysis
-- Escalation analytics dashboard
-- Email integration
-- Retry mechanism for uncertain classifications
 
 ---
 
